@@ -19,7 +19,7 @@ steps:
   displayName: 'Install gitleaks'
 
 - script: |
-     $(Agent.TempDirectory)/gitleaks dir . \
+     $(Agent.TempDirectory)/gitleaks git . \
           --config .gitleaks.toml \
           --redact --verbose \
           --report-format json \
