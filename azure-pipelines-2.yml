@@ -55,7 +55,7 @@ stages:
         versionSpec: '3.12'
 
     - script: |
-        pip install -r app/requirements.txt
+        pip install --no-index --find-links=./wheels -r app/requirements.txt
         python -m py_compile app/app.py app/config.py
       displayName: 'Install dependencies and compile'
 
@@ -87,9 +87,12 @@ stages:
         SecretsFilter: '*'
 
     - script: |
+        set -e
+        sudo apt-get update && sudo apt-get install -y python3-flask
         cd $(Pipeline.Workspace)/app
-        pip install -r requirements.txt
-        python app.py &
+        /usr/bin/python3 app.py &
+        APP_PID=$!
+        trap "kill $APP_PID 2>/dev/null || true" EXIT
         sleep 5
         curl -sf http://127.0.0.1:5000/health
       displayName: 'Start app and check health'
